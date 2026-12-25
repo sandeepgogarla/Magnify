@@ -90,3 +90,5 @@ npm run typecheck
 ```bash
 npm test
 ```
+
+Every push also runs the iOS build workflow on GitHub. It compiles the app on a Mac, opens it in the Simulator, and saves a screenshot.
