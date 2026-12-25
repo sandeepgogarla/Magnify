@@ -1,0 +1,78 @@
+name: iOS build
+
+# Compiles the app and its Swift module with Apple's tools, which only run on a Mac.
+# Nothing is signed, so this finds build errors but doesn't make an app you can install.
+
+on:
+  push:
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # What goes on a phone during development, with the Xcode that phones on iOS 27 need.
+          - name: Development build for iPhone
+            runner: xcode-27
+            platform: iOS
+            configuration: Debug
+          # What an App Store build contains, opened once to see that it starts.
+          - name: Production build in the Simulator
+            runner: macos-26
+            platform: iOS Simulator
+            configuration: Release
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: ios
+
+      - name: Compile
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -quiet \
+            -workspace ios/MAGNIFY.xcworkspace -scheme MAGNIFY \
+            -configuration ${{ matrix.configuration }} \
+            -destination 'generic/platform=${{ matrix.platform }}' \
+            -derivedDataPath build \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log
+
+      # Every error, but only our own module's warnings. Xcode 27 also prints "failed with exit code 0"
+      # above commands that succeeded with warnings, so that line is left out.
+      - name: Show compiler messages on the run page
+        if: ${{ !cancelled() && hashFiles('build.log') != '' }}
+        run: |
+          grep 'error: ' build.log | grep -v 'failed with exit code 0' | sort -u | head -10 | sed 's/^/::error::/'
+          grep 'magnify-magnetometer.*warning: ' build.log | sort -u | head -10 | sed 's/^/::warning::/'
+
+      # The Simulator has no magnetometer, so the app should say that instead of showing numbers.
+      - name: Open it in the Simulator
+        if: matrix.platform == 'iOS Simulator'
+        run: |
+          phone=$(xcrun simctl create MAGNIFY 'iPhone 17')
+          xcrun simctl bootstatus "$phone" -b
+          xcrun simctl install "$phone" build/Build/Products/Release-iphonesimulator/MAGNIFY.app
+          pid=$(xcrun simctl launch "$phone" com.sandeepgogarla.magnify | cut -d' ' -f2)
+          sleep 15
+          xcrun simctl io "$phone" screenshot simulator.png
+          kill -0 "$pid" # Fails if the app has crashed.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && matrix.platform == 'iOS Simulator' }}
+        with:
+          path: simulator.png
+          archive: false
