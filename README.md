@@ -12,7 +12,7 @@ It is being built in five phases:
 
 ## Run it on an iPhone
 
-You need an iPhone with iOS 16.4 or later and Node.js 22.13+ or 24.3+. The app has to be installed as its own development build: Expo Go can't load its Swift module, and the iOS Simulator has no magnetometer.
+You need an iPhone with iOS 16.4 or later and Node.js 22.13+, 24.3+ or 26+ (check with `node --version`). The app has to be installed as its own development build: Expo Go can't load its Swift module, and the iOS Simulator has no magnetometer.
 
 The bundle identifier is `com.sandeepgogarla.magnify`. If you want a different one, change it in `app.json` before the first build.
 
