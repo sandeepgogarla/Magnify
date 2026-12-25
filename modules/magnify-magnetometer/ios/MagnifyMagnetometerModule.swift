@@ -24,7 +24,7 @@ public final class MagnifyMagnetometerModule: Module {
 
     Events("onReading", "onError")
 
-    AsyncFunction("startAsync") { (intervalMs: Double) in
+    AsyncFunction("startAsync") { [self] (intervalMs: Double) in
       guard motionManager.isMagnetometerAvailable else {
         throw MagnetometerUnavailableException()
       }

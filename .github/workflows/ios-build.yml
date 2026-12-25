@@ -52,12 +52,13 @@ jobs:
             -derivedDataPath build \
             ARCHS=arm64 CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log
 
-      # Every error, but only our own module's warnings.
+      # Every error, but only our own module's warnings. Xcode 27 also prints "failed with exit code 0"
+      # above commands that succeeded with warnings, so that line is left out.
       - name: Show compiler messages on the run page
         if: ${{ !cancelled() && hashFiles('build.log') != '' }}
         run: |
-          sed -nE '/error: /s/^/::error::/p' build.log | sort -u | head -10
-          sed -nE '/magnify-magnetometer.*warning: /s/^/::warning::/p' build.log | sort -u | head -10
+          grep 'error: ' build.log | grep -v 'failed with exit code 0' | sort -u | head -10 | sed 's/^/::error::/'
+          grep 'magnify-magnetometer.*warning: ' build.log | sort -u | head -10 | sed 's/^/::warning::/'
 
       # The Simulator has no magnetometer, so the app should say that instead of showing numbers.
       - name: Open it in the Simulator
