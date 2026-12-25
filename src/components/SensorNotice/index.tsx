@@ -27,10 +27,15 @@ function describe(error: SensorError | null): Notice {
         body: 'iOS isn’t letting MAGNIFY read the magnetometer. Turn on Motion & Fitness for MAGNIFY in Settings, then come back.',
         action: { label: 'OPEN SETTINGS', onPress: () => Linking.openSettings() },
       };
+    case 'expo-go':
+      return {
+        title: 'This is Expo Go',
+        body: 'Expo Go can’t read the magnetometer for MAGNIFY. Connect this iPhone to your Mac, run “npx expo run:ios --device” in the project folder, and open the MAGNIFY app that it installs.',
+      };
     case 'module-missing':
       return {
         title: 'Sensor module missing',
-        body: 'This app was built without MAGNIFY’s sensor module. Expo Go can’t load it, so install the development build instead.',
+        body: 'This copy of MAGNIFY was built without its sensor module. Build it again with “npx expo run:ios --device”.',
       };
     case 'unknown':
       return {

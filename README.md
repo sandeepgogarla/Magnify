@@ -28,6 +28,8 @@ npm install
 npx expo run:ios --device
 ```
 
+This installs an app called MAGNIFY on the phone. Open that one, not Expo Go. From then on `npm start` is enough, until a change to native code needs a new build.
+
 The first time, there is some setup:
 
 - **Signing:** if the command says no code signing certificates are available, open `ios/MAGNIFY.xcworkspace` in Xcode, choose your team under Signing & Capabilities, and run it again. A free Apple ID works, but the app stops opening after 7 days until you run the command again.

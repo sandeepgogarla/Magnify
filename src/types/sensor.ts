@@ -29,7 +29,9 @@ export type SensorStatus =
   | 'failed';
 
 export type SensorErrorCode =
-  /** The running app was built without the native module, as in Expo Go. */
+  /** The app was opened in Expo Go, which can't contain our native module. */
+  | 'expo-go'
+  /** The running app was built without the native module. */
   | 'module-missing'
   /** This device has no magnetometer, as in the iOS Simulator. */
   | 'unavailable'

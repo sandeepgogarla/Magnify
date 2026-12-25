@@ -1,4 +1,4 @@
-import type { EventSubscription } from 'expo';
+import { isRunningInExpoGo, type EventSubscription } from 'expo';
 
 import NativeMagnetometer from '../../../modules/magnify-magnetometer';
 import type { SensorError, SensorErrorCode } from '../../types/sensor';
@@ -19,7 +19,10 @@ export class DeviceMagnetometer implements MagnetometerSource {
 
   start(intervalMs: number, { onSample, onError }: SourceCallbacks) {
     if (!NativeMagnetometer) {
-      onError({ code: 'module-missing', message: 'The native magnetometer module is not in this build' });
+      onError({
+        code: isRunningInExpoGo() ? 'expo-go' : 'module-missing',
+        message: 'The native magnetometer module is not in this app',
+      });
       return;
     }
     this.subscriptions = [
