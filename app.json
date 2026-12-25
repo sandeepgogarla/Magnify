@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "MAGNIFY",
+    "slug": "magnify",
+    "scheme": "magnify",
+    "version": "0.1.0",
+    "platforms": ["ios"],
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "com.sandeepgogarla.magnify",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSMotionUsageDescription": "MAGNIFY reads the magnetometer to measure the magnetic field around your iPhone.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "plugins": [
+      "expo-dev-client",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/Oxanium-ExtraLight.ttf",
+            "./assets/fonts/Oxanium-Regular.ttf",
+            "./assets/fonts/Oxanium-Medium.ttf"
+          ]
+        }
+      ]
+    ]
+  }
+}
